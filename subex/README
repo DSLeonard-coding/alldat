@@ -1,0 +1,4 @@
+#!/bin/bash
+##
+#Run this file ( ./README ) or the following command to test subspc2chn here:
+./batchsub 150115_hgpe_acient_canberra_Al-C_sample_5l. 0 32

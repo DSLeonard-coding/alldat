@@ -1,0 +1,93 @@
+#!/bin/bash
+dbglvl=2 # higher is more output, 0 for none.
+data_top_dir="/data/HPGe/2010_canberra_hpge"
+output_top_dir="/home/dleonard/HPGe_chn_data"
+ROI_lo_bin=200
+ROI_hi_bin=8192
+# sums will print to $output_top_dir/runsums.txt
+
+msg () {
+  if [[ $dbglvl -ge $2 ]]; then
+    echo  "$1" 
+  fi
+}
+
+msg "ROI set to: $ROI_lo_bin : $ROI_hi_bin" 1
+
+#remove trailing slashes just to be tidy:
+data_top_dir=`echo "$data_top_dir" | sed "s|/$||"`
+output_top_dir=echo "$output_top_dir" | sed "s|/$||"
+
+
+
+rm "${output_top_dir}/runsums.txt"
+mkdir -p ${output_top_dir}
+echo "ROI set to: $ROI_lo_bin : $ROI_hi_bin" > "${output_top_dir}/runsums.txt"
+
+while read fullfilename; do
+#  The full data filename with the path:
+     msg "full path/name:  $fullfilename" 4
+#  Find the short filename (everything after last /):
+     infilename="${fullfilename##*/}"      
+     msg "input file name: $infilename" 4
+#  Find the input file path:
+     infilepath="${fullfilename%/*}"
+     msg "input file path: $infilepath" 4
+#  Find the output file path:
+     outfilepath=`echo $infilepath| sed "s|${data_top_dir}|${output_top_dir}|"`
+     msg "output file path: $outfilepath" 4
+#  Find filename minus the .Spc extension:
+     run_base_name="${infilename%.*}"
+     msg "run_base_name: $run_base_name" 4
+#  Find filename minus the run number and extension: .001.Spc   
+     seq_base_name="${run_base_name%.*}"
+     msg "seq_base_name: $seq_base_name" 4
+#  Find run number (everything after the "." in run_base_name)   
+     run_num="${run_base_name##*.}"
+     msg "run_num: $run_num" 3
+#  Find previous run number (everything after the "." in run_base_name) and format like 012  
+     prev_run_num=`echo "$run_num-1" | bc`
+     prev_run_num=`printf %03d $((prev_run_num))`
+     msg "prev_run_num: $prev_run_num" 4 
+#  Construct previous filename
+     prev_run_full_name="$infilepath/${seq_base_name}.${prev_run_num}.Spc"
+     msg "prev_run_full_name: $prev_run_full_name" 4 
+#  Construct name of direct chn conversion file:
+     chn_full_name="$outfilepath/${run_base_name}.chn"
+     msg "chn_name: ${chn_full_name}" 4 
+#  Construct name of subtracted chn file:
+     chn_sub_full_name="$outfilepath/${seq_base_name}_sub.${run_num}.chn"
+     msg "chn_sub_name: ${chn_sub_full_name}" 4
+#   Do the work
+#
+#  Create file path, -p means including all above paths, as needed
+     mkdir -p $outfilepath
+     echo
+     msg "" 3   
+     msg "Converting spc to chn:  $fullfilename" 2 
+     msg "                             --> $chn_full_name" 2   
+     msg "`~dleonard/codes/spc2chn/spc2chn "$fullfilename"  "$chn_full_name"`" 3
+# if previous file doesn't exist, change prev file name to 0 
+# to subtract zero from it with conversion and channel sums
+     if [[ ! -f "$prev_run_full_name" ]]; then
+         prev_run_full_name="0"
+     fi
+# Write the ROI to config file:
+     echo "$ROI_low_bin $ROI_hi_bin" > sumbin.txt
+     echo "" > sumbin.txt
+
+     msg "" 2
+     msg "Subtracting previous run:"  2
+     msg "    $fullfilename" 2
+     msg "         - $prev_run_full_name" 2
+     msg "         = $chn_sub_full_name" 2  
+       binsum=`~dleonard/codes/spc2chn/subspc2chn "$fullfilename" "$prev_run_full_name" "$chn_sub_full_name" | grep binsum | awk -F ' ' '{print $2}'`
+     msg "" 2
+     msg "ROI from $ROI_lo_bin : $ROI_hi_bin:" 2
+     msg "ROI sum: $binsum" 2
+     msg "" 2
+     echo "$chn_sub_full_name $binsum" >> "${output_top_dir}/runsums.txt"
+done < <(find ${data_top_dir} -iname "*.Spc" | sort -k 1)
+
+
+

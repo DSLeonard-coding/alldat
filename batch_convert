@@ -1,0 +1,12 @@
+#!/bin/bash
+while read infilename; do
+     echo infilename:  $infilename
+     outfilename=`echo $infilename| sed s:/data/HPGe:/home/dleonard/HPGe_chan_data: | sed s:.Spc:.chn:`
+     echo outfilename: $outfilename
+     dirname=${outfilename%/*}
+     echo $dirname
+     mkdir -p $dirname
+     ./all2all $infilename $outfilename
+done < <(find /data/HPGe -iname "*.Spc")
+
+

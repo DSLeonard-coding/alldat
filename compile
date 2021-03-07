@@ -1,0 +1,5 @@
+rm spc2chn
+rm *.o
+g++  spc2chn.cc alldat.cc fileio.cc -o spc2chn -std=c++11
+g++ -std=c++11 addspc2chn.cc alldat.cc fileio.cc -o addspc2chn
+g++ -std=c++11 subspc2chn.cc alldat.cc fileio.cc -o subspc2chn
