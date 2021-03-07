@@ -37,32 +37,31 @@ public:
 // Memory ownership is managed by unique_ptrs which are automatically deleted when the object scope dies.
 // Do not delete the raw pointers from calling code.
 //
-// Original idea was to load file in memory and jsut point to data-segments with raw pointers.
-// But with many file types, not every datatype is filled and memory still needs to be allocated for remaining types anyway.
-// So these remain as pointers, but are decoupled from memory management, in C++11 style.
 
-    unique_ptr<short> ft1{new short},ft2{new short};  // file type identifiers 2 bytes.
-//  unique_ptr<short int> chnum_ptr=(unique_ptr<short>)new short int;
-    unique_ptr<short> chnum_ptr{new short};
-    unique_ptr<short> startchan_ptr{new short};  // 2 bytes
-    unique_ptr<short> mca_ptr{new short}, seg_ptr{new short}; // mca dev type and segment number
+    short ft1,ft2;  // file type identifiers 2 bytes.
+//  short int chnum_ptr=(unique_ptr<short>)new short int;
+    short chnum;
+    short startchan;  // 2 bytes
+    short mca, seg; // mca dev type and segment number
 // spc holds real and live time in two places, with differing precision:
-    unique_ptr<float> spc_real_livetime_ptr{new float}; //sec, from the primary spc header 4 bytes
-    unique_ptr<float> spc_real_realtime_ptr{new float}; //sec, from the primary spc header 4 bytes
+//    unique_ptr<float> spc_real_livetime_ptr{new float}; //sec, from the primary spc header 4 bytes
+    float spc_real_livetime; //sec, from the primary spc header 4 bytes
+    float spc_real_realtime; //sec, from the primary spc header 4 bytes
 
     int int_realtime{0},int_livetime{0}; // in chn format, 20 ms units
 
 // next two not fully implemented (never recalculated) and not seemingly useful:
-    unique_ptr<char>   spc_acq_char_livetime_ptr{new char}; // from acq record in spc
-    unique_ptr<char>   spc_acq_char_realtime_ptr{new char}; // from acq record in spc
+    char   spc_acq_char_livetime; // from acq record in spc
+    char   spc_acq_char_realtime; // from acq record in spc
 
-//one will get set; the other copied/converted so both types always exist:
+//one will get set; the other copied/converted so both types always exist.
+// memory is allocated in fblock and iblock as needed.  These are just pointers:
     int *datahist=nullptr;      // 4 byte integer hist data
     float *fdatahist=nullptr;   // 4 byte real histogram data for float spc file
     TH1 *roothist=nullptr; // TH1F or TH1I only available after explicit method calls.
 
-    unique_ptr<float> ecal0_ptr{new float}, ecal1_ptr{new float}, ecal2_ptr{new float}; // energy cal polynomial parameters
-    unique_ptr<float> sigcal0_ptr{new float}, sigcal1_ptr{new float}, sigcal2_ptr{new float}; // energy cal polynomial parameters
+    float ecal0_ptr, ecal1_ptr, ecal2_ptr; // energy cal polynomial parameters
+    float sigcal0_ptr, sigcal1_ptr, sigcal2_ptr; // energy cal polynomial parameters
 
 // See time format in comments below:
     char spc_cstartdate[10] {0}; // asci start date in spc format  DD-MMM-YY1

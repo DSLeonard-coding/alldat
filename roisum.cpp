@@ -49,7 +49,7 @@ int main(int argc, char* argv[]) {
 
 // If no ROI data, calculate full channel sum.
   int lowbin=0, hibin, binsum=0;
-  hibin=*sumdata.chnum_ptr;
+  hibin=sumdata.chnum;
 
   ifstream sumROIfile ("sumbin.txt");
   if (sumROIfile.is_open()) {
@@ -61,7 +61,7 @@ int main(int argc, char* argv[]) {
 // no consistency checks between data sizes here.
 // At your own risk!
 // Tally ROI sum:
-  for (int j=0; j< *sumdata.chnum_ptr; j++) {
+  for (int j=0; j< sumdata.chnum; j++) {
         if ( j >= lowbin && j <= hibin) {
          binsum+=*(sumdata.datahist+j);
         }

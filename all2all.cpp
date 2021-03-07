@@ -159,18 +159,16 @@ int main(int argc, char *argv[])
             exit(EXIT_FAILURE);
         }
 
-        cout << endl;
-        cout << "Input file summary: " << endl;
-        data.print_summary();
 
-        newdata.print_summary();
 // no consistency checks between data sizes here.
 // At your own risk! // only+= and -= are defined, not general math.
         if (sumsigns[idx] == 1) {
             cout << "Adding file " << newdata.infilename << endl;
+            newdata.print_summary();
             data += newdata;
         } else if (sumsigns[idx] == -1) {
-            cout << "Subtracting file" << newdata.infilename << endl;
+            cout << "Subtracting file " << newdata.infilename << endl;
+            newdata.print_summary();
             data -= newdata;
         } else {
             cout << "This is a bug in all2all.cpp" << endl;
@@ -181,10 +179,10 @@ int main(int argc, char *argv[])
     data.outfilename = argv[argc - 1];
 // apply user metadata overrides
     if (realtime_arg) {
-        *data.spc_real_realtime_ptr = realtime_arg;
+        data.spc_real_realtime = realtime_arg;
     }
     if (livetime_arg) {
-        *data.spc_real_livetime_ptr = livetime_arg;
+        data.spc_real_livetime = livetime_arg;
     }
     if (gen_event_arg) {
         data.gen_event = gen_event_arg;

@@ -45,6 +45,7 @@
 #include "TTreeReaderValue.h"
 #include "TTreeReaderArray.h"
 #include <tuple>
+#include <stdint.h>
 #include "fileio.h"
 
 using namespace std;
@@ -54,20 +55,20 @@ using namespace std;
  */
 alldat::alldat() {
     // initialize Root Branch definitions:
-    brvec.push_back(make_tuple("real_time_sec", spc_real_realtime_ptr.get(), "real_time_sec/D"));
-    brvec.push_back(make_tuple("live_time_sec", spc_real_livetime_ptr.get(), "live_time_sec/D"));
+    brvec.push_back(make_tuple("real_time_sec", &spc_real_realtime, "real_time_sec/F"));
+    brvec.push_back(make_tuple("live_time_sec", &spc_real_livetime, "live_time_sec/F"));
     brvec.push_back(make_tuple("gen_evt_cnt", &gen_event, "gen_evt_cnt/I"));
     brvec.push_back(make_tuple("samp_desc", sampdesc, "sampdesc/C"));
     brvec.push_back(make_tuple("det_desc", detdesc, "detdesc/C"));
     brvec.push_back(make_tuple("spc_startdate", spc_cstartdate, "spc_cstartdate/C"));
     brvec.push_back(make_tuple("spc_starttime", spc_cstarttime, "spc_cstarttime/C"));
     brvec.push_back(make_tuple("spc_starttime", spc_cstarttime, "spc_cstarttime/C"));
-    brvec.push_back(make_tuple("ecal0", ecal0_ptr.get(), "ecal0/D"));  // usage may vary, nominally matches ortec std
-    brvec.push_back(make_tuple("ecal1", ecal1_ptr.get(), "ecal1/D"));
-    brvec.push_back(make_tuple("ecal2", ecal2_ptr.get(), "ecal2/D"));
-    brvec.push_back(make_tuple("sigcal0", sigcal0_ptr.get(), "ecal0/D"));  // usage may vary, nominally matches ortec std
-    brvec.push_back(make_tuple("sigcal1", sigcal0_ptr.get(), "sigcal1/D"));
-    brvec.push_back(make_tuple("sigcal2", sigcal0_ptr.get(), "sigcal2/D"));
+    brvec.push_back(make_tuple("ecal0", &ecal0_ptr, "ecal0/F"));  // usage may vary, nominally matches ortec std
+    brvec.push_back(make_tuple("ecal1", &ecal1_ptr, "ecal1/F"));
+    brvec.push_back(make_tuple("ecal2", &ecal2_ptr, "ecal2/F"));
+    brvec.push_back(make_tuple("sigcal0", &sigcal0_ptr, "ecal0/F"));  // usage may vary, nominally matches ortec std
+    brvec.push_back(make_tuple("sigcal1", &sigcal0_ptr, "sigcal1/F"));
+    brvec.push_back(make_tuple("sigcal2", &sigcal0_ptr, "sigcal2/F"));
     brvec.push_back(make_tuple("istarttime", &istarttime, "arr[7]/I"));
 
     //  A bunch of dummy values:
@@ -76,11 +77,11 @@ alldat::alldat() {
     int_livetime = 0;
     memcpy(chn_cstartdate, "01Jan001", 9);
     memcpy(chn_cstarttime, "0000", 5);
-    *startchan_ptr = 0;
-    int offset = 32 + (*chnum_ptr) * 4;
-    *ecal0_ptr=0;
-    *ecal1_ptr=1;
-    *ecal2_ptr=0;
+    startchan = 0;
+    int offset = 32 + (chnum) * 4;
+    ecal0_ptr=0;
+    ecal1_ptr=1;
+    ecal2_ptr=0;
 
     memcpy(detdesc, "Data", 5);
     detdesc_len = 15;
@@ -142,30 +143,33 @@ int alldat::readspc() {
 //    cout << ":" << *(testc+i) << ": \n";
 //  }
 // get the header data
-    memcpy(ft1.get(), spcmemblock + w2b(1), 2); // file type .. should be one, two byte short int.
-    if (*ft1 != 1) {
+    memcpy(&ft1,spcmemblock + w2b(1),2); // file type .. should be one, two byte short int.
+    if (ft1 != 1) {
         cout << "Wrong file type (INFTYP)  \n";
         return 0;
 //        exit(EXIT_FAILURE);
     }
-    memcpy(chnum_ptr.get(), spcmemblock + w2b(33), 2); // number of channels, 2 byte short
-    memcpy(startchan_ptr.get(), spcmemblock + w2b(34), 2); // first physical channel, 2 ybte short
+    memcpy(&chnum,spcmemblock + w2b(33),2); // number of channels, 2 byte short
+    memcpy(&startchan,spcmemblock + w2b(34),2); // first physical channel, 2 ybte short
 
-    memcpy(spc_real_realtime_ptr.get(), spcmemblock + w2b(46), 4); // 4 byte float
-    memcpy(spc_real_livetime_ptr.get(), spcmemblock + w2b(48), 4); // 4 byte float
+    memcpy(&spc_real_realtime,spcmemblock + w2b(46),4); // 4 byte float
+// alternative notation if we ever need to cast to doubles for some reason.
+//    spc_real_realtime_ptr=*(uint32_t*)(spcmemblock + w2b(46)); // 4 byte float
 
-    memcpy(seg_ptr.get(), spcmemblock + w2b(43), 2);  //2 byte short int
-    memcpy(mca_ptr.get(), spcmemblock + w2b(42), 2);   // 2 byte short int
+    memcpy(&spc_real_livetime,spcmemblock + w2b(48),4); // 4 byte float
+
+    memcpy(&seg,spcmemblock + w2b(43),2);  //2 byte short int
+    memcpy(&mca,spcmemblock + w2b(42),2);  // 2 byte short int
 
 // Determine the data type and read the data
-    memcpy(ft2.get(), spcmemblock + w2b(2), 2); // two byte short int
+    memcpy(&ft2,spcmemblock + w2b(2),2); // two byte short int
 
-    if (*ft2 == 1) {  // integer data
-        cout << "     Parsing integer Spc data \n";
+    if (ft2 == 1) {  // integer data
+        cout << "   Parsing integer Spc data \n";
         datahist = (int*) (spcmemblock + (128) * (*spctrp_ptr - 1)); // the data, 128 byte records
 // convert to float data.
         int2float();
-    } else if (*ft2 == 5) {
+    } else if (ft2 == 5) {
         cout << "     Parsing floating point Spc data \n";
         fdatahist = (float*) (spcmemblock + (128) * (*spctrp_ptr - 1)); // the data, 128 byte records
 // convert to integer data
@@ -198,15 +202,14 @@ int alldat::readspc() {
 //   tmp_realtime[10]='\0';
 
 // Calibration record data: ( this record indexed by 2 byte words starting at 1)
-    memcpy(ecal0_ptr.get(), spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 11, 4); // 4 byte float
-    memcpy(ecal1_ptr.get(), spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 13, 4); // 4 byte float
-    memcpy(ecal2_ptr.get(), spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 15, 4); // 4 byte float
-    memcpy(sigcal0_ptr.get(), spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 17, 4); // 4 byte float
-    memcpy(sigcal1_ptr.get(), spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 19, 4); // 4 byte float
-    memcpy(sigcal2_ptr.get(), spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 21, 4); // 4 byte float
+    memcpy(&ecal0_ptr, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 11, 4); // 4 byte float
+    memcpy(&ecal1_ptr, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 13, 4); // 4 byte float
+    memcpy(&ecal2_ptr, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 15, 4); // 4 byte float
+    memcpy(&sigcal0_ptr, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 17, 4); // 4 byte float
+    memcpy(&sigcal1_ptr, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 19, 4); // 4 byte float
+    memcpy(&sigcal2_ptr, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 21, 4); // 4 byte float
 
-    cout << "    Energy calibration parameters: " << *ecal0_ptr << " : " << *ecal1_ptr << " : " << *ecal2_ptr << "\n";
-//  cout << hex << *ecal0_ptr << " : " << *ecal1_ptr << " : " << *ecal2_ptr << "\n";
+//  cout << hex << ecal0_ptr << " : " << ecal1_ptr << " : " << ecal2_ptr << endl;
 
 // Detector and sample description records:
 //  detdesc=(char *)(spcmemblock+128*(*detdrp_ptr-1));
@@ -229,11 +232,11 @@ int alldat::readspc() {
     spc2UA();
     spc2chn();
 
-    cout << "   Realtime [sec]: " << int_realtime / 50 << '\n';
-    cout << "   Livetime [sec]: " << int_livetime / 50 << '\n';
+//    cout << "   Realtime [sec]: " << int_realtime / 50 << '\n';
+//    cout << "   Livetime [sec]: " << int_livetime / 50 << '\n';
 //   cout << "   Realtime from spc acq record: " << tmp_realtime << '\n';
 //   cout << "   Livetime from spc acq record: " << tmp_livetime << '\n';
-    cout << "   Number of channels: " << *chnum_ptr << '\n';
+//    cout << "   Number of channels: " << chnum_ptr << '\n';
     cout << "   First Data Record #: " << *spctrp_ptr
             << "    Total byte offset:" << 128 * (*spctrp_ptr - 1) << '\n';
     cout << "    acquisisition record #:" << *acqirp_ptr
@@ -265,29 +268,29 @@ void alldat::writechn() {
         file.seekp(0, ios::beg); // just make sure
         type = -1; // defined value
         file.write((char*) &type, 2);  // offset 0 defines as -1
-        file.write((char*) mca_ptr.get(), 2);  // offset 2
-        file.write((char*) seg_ptr.get(), 2);   // offset 4
+        file.write((char*) &mca, 2);  // offset 2
+        file.write((char*) &seg, 2);   // offset 4
         file.write((char*) &chn_cstartsec, 2); // offset 6
         file.write((char*) &int_realtime, 4); //offset 8
         file.write((char*) &int_livetime, 4); //offset 12
         file.write((char*) &chn_cstartdate, 8); //offset 16
         file.write((char*) &chn_cstarttime, 4); //offset 24
-        file.write((char*) startchan_ptr.get(), 2); //offset 28
-        file.write((char*) chnum_ptr.get(), 2); //offset 30
+        file.write((char*) &startchan, 2); //offset 28
+        file.write((char*) &chnum, 2); //offset 30
 //  write the histogram
-        file.write((char*) datahist, (*chnum_ptr) * 4); //offset 32
+        file.write((char*) datahist, (chnum) * 4); //offset 32
 // remaining offsets are relative to start of end data
         j = -102;
         file.write((char*) &j, 2); // offset 0, required value, hex: FF9A (9AFF), serves as end record marker
         j = 0;
         file.write((char*) &j, 2); // offset 2, reserved value
 // assigning default calibration values:
-        file.write((char*) ecal0_ptr.get(), 4); // offset 4, energy cal intercept
-        file.write((char*) ecal1_ptr.get(), 4); // offset 8, energy cal slope
-        file.write((char*) ecal2_ptr.get(), 4); // offset 12 energy cal quad
-        file.write((char*) sigcal0_ptr.get(), 4); // offset 16, peak shape cal  intercept
-        file.write((char*) sigcal1_ptr.get(), 4); // offset 20, peak shape cal slope
-        file.write((char*) sigcal2_ptr.get(), 4); // offset 24, peak shape cal quad
+        file.write((char*) &ecal0_ptr, 4); // offset 4, energy cal intercept
+        file.write((char*) &ecal1_ptr, 4); // offset 8, energy cal slope
+        file.write((char*) &ecal2_ptr, 4); // offset 12 energy cal quad
+        file.write((char*) &sigcal0_ptr, 4); // offset 16, peak shape cal  intercept
+        file.write((char*) &sigcal1_ptr, 4); // offset 20, peak shape cal slope
+        file.write((char*) &sigcal2_ptr, 4); // offset 24, peak shape cal quad
 
 // Detector and sample description not converted from spc data (but is copied from chn reads)
 // clear to the programmer how or if the Spc description records (> 64 bytes) relate to the chn descriptions (<64 bytes).
@@ -354,23 +357,23 @@ int alldat::readchn() {
         return 0;
 //        exit(EXIT_FAILURE);
     }
-    memcpy(mca_ptr.get(), spcmemblock + 2, 2);  // two bytes short int
-    memcpy(seg_ptr.get(), spcmemblock + 4, 2);  // two bytes short int
+    memcpy(&mca, spcmemblock + 2, 2);  // two bytes short int
+    memcpy(&seg, spcmemblock + 4, 2);  // two bytes short int
     memcpy(chn_cstartsec + 0, spcmemblock + 6, 2);
     memcpy(&int_realtime, spcmemblock + 8, 4);
     memcpy(&int_livetime, spcmemblock + 12, 4);
     memcpy(chn_cstartdate, spcmemblock + 16, 8);
     memcpy(chn_cstarttime, spcmemblock + 24, 4);
-    memcpy(startchan_ptr.get(), spcmemblock + 28, 2);  // two bytes short int
-    memcpy(chnum_ptr.get(), spcmemblock + 30, 2);  // two bytes short int
+    memcpy(&startchan, spcmemblock + 28, 2);  // two bytes short int
+    memcpy(&chnum, spcmemblock + 30, 2);  // two bytes short int
     datahist = (int*) (spcmemblock + 32);  //set the pointer to the data.
-    int offset = 32 + (*chnum_ptr) * 4;
+    int offset = 32 + (chnum) * 4;
 // remaining offsets are relative to start of end data
 //    j=-102;
 //    file.write ((char *)&j,2); // offset 0, required value, hex: FF9A (9AFF), serves as end record marker
     memcpy(&j, spcmemblock + offset, 2); // two bytes
     if (j != -102) {
-        cout << '\n' << "attempted to read " << *chnum_ptr << " data channels." << '\n';
+        cout << '\n' << "attempted to read " << chnum << " data channels." << '\n';
         cout << ".chn file has invalid end of record marker at offset : " << offset << " in file " << infilename
                 << '\n';
         cout << "Exiting" << 'n';
@@ -379,12 +382,12 @@ int alldat::readchn() {
 //        exit(EXIT_FAILURE);
     }
 
-    memcpy(ecal0_ptr.get(), spcmemblock + offset + 4, 4);  // 4 bytes float
-    memcpy(ecal1_ptr.get(), spcmemblock + offset + 8, 4);  // 4 bytes float
-    memcpy(ecal2_ptr.get(), spcmemblock + offset + 12, 4);  // 4 bytes float
-    memcpy(sigcal0_ptr.get(), spcmemblock + offset + 16, 4);  // 4 bytes float
-    memcpy(sigcal1_ptr.get(), spcmemblock + offset + 20, 4);  // 4 bytes float
-    memcpy(sigcal2_ptr.get(), spcmemblock + offset + 24, 4);  // 4 bytes float
+    memcpy(&ecal0_ptr, spcmemblock + offset + 4, 4);  // 4 bytes float
+    memcpy(&ecal1_ptr, spcmemblock + offset + 8, 4);  // 4 bytes float
+    memcpy(&ecal2_ptr, spcmemblock + offset + 12, 4);  // 4 bytes float
+    memcpy(&sigcal0_ptr, spcmemblock + offset + 16, 4);  // 4 bytes float
+    memcpy(&sigcal1_ptr, spcmemblock + offset + 20, 4);  // 4 bytes float
+    memcpy(&sigcal2_ptr, spcmemblock + offset + 24, 4);  // 4 bytes float
 
     memcpy(&detdesc_len, spcmemblock + offset + 256, 1);  // one byte
     memcpy(&detdesc, spcmemblock + offset + 257, (short) detdesc_len);  // det description
@@ -403,13 +406,13 @@ int alldat::readchn() {
 
 //Use base class TH1 to copy any 1D histogram type:
 void alldat::get_root_hist(TH1 *h1) {
-    *chnum_ptr = h1->GetNbinsX();
-    fblock.reset(new float[*chnum_ptr]); // allocate memory
+    chnum = h1->GetNbinsX();
+    fblock.reset(new float[chnum]); // allocate memory
     fdatahist = fblock.get();
 
-    iblock.reset(new int[*chnum_ptr]); // allocate memory
+    iblock.reset(new int[chnum]); // allocate memory
     datahist = iblock.get();
-    for (int i = 0; i < *chnum_ptr; i++) { // copy the root data
+    for (int i = 0; i < chnum; i++) { // copy the root data
         datahist[i] = lround(h1->GetBinContent(i));
         fdatahist[i] = h1->GetBinContent(i);
     }
@@ -437,18 +440,18 @@ void alldat::make_TH1() {
         title = "TH1";
     }
 // **FIXME:  This could still be wrong:
-    double e_low = 1 + (*ecal0_ptr) - 0.5 * (*ecal1_ptr);
-    double e_hi = *chnum_ptr * (*ecal1_ptr);
+    double e_low = 1 + (ecal0_ptr) - 0.5 * (ecal1_ptr);
+    double e_hi = chnum * (ecal1_ptr);
     switch (root_type) {
         case TH1F_TYPE:
-            roothist_ptr.reset((TH1*) (new TH1F("spec", title.c_str(), *chnum_ptr, e_low, e_hi)));
+            roothist_ptr.reset((TH1*) (new TH1F("spec", title.c_str(), chnum, e_low, e_hi)));
             break;
         case TH1I_TYPE:
-            roothist_ptr.reset((TH1*) (new TH1I("spec", title.c_str(), *chnum_ptr, e_low, e_hi)));
+            roothist_ptr.reset((TH1*) (new TH1I("spec", title.c_str(), chnum, e_low, e_hi)));
             break;
     }
 // root histograms start at 1. 0 is "underflow bin"
-    for (int i = 1; i <= *chnum_ptr; i++) { // copy the root data
+    for (int i = 1; i <= chnum; i++) { // copy the root data
         roothist_ptr->SetBinContent(i, fdatahist[i]);
     }
 // set the public pointer
@@ -488,8 +491,7 @@ int alldat::readroot() {
 
 // fill whatever real metadata we can find:
     TChain metadata("metadata");
-    if (false ) {
-//    if (metadata.Add(infilename.c_str())) {
+    if (metadata.Add(infilename.c_str())) {
 
         // Check if branches exist before capturing them.
         // See alldat::alldat() above for branch definitions.
@@ -522,6 +524,8 @@ void alldat::writeroot() {
             metadata.Branch(get<0>(it).c_str(), get<1>(it));
         }
     }
+    metadata.Fill();
+//    metadata.Write();
     roothist->Write();
     root_file.Write();
     root_file.Close();
@@ -530,9 +534,9 @@ void alldat::writeroot() {
 void alldat::int2float() {
     int tint;  // temp variables
     float tfloat;
-    fblock.reset(new float[*chnum_ptr]);  // allocate memory
+    fblock.reset(new float[chnum]);  // allocate memory
     fdatahist = fblock.get();
-    for (int i = 0; i < *chnum_ptr; i++) {
+    for (int i = 0; i < chnum; i++) {
         memcpy(&tint, datahist + i, 4); // copy memory byte to an int
         tfloat = (float) tint; // rounding assuming >0
         memcpy(fdatahist + i, &tfloat, 4); // copy to int memory block
@@ -542,9 +546,9 @@ void alldat::float2int() {
     int tint;  // temp variables
     float tfloat;
 // convert to float in case it's used:
-    iblock.reset(new int[*chnum_ptr]);  // allocate memory
+    iblock.reset(new int[chnum]);  // allocate memory
     datahist = iblock.get();
-    for (int i = 0; i < *chnum_ptr; i++) {
+    for (int i = 0; i < chnum; i++) {
         memcpy(&tfloat, fdatahist + i, 4); // copy memory byte to an int
         tint = (int) tfloat; // rounding assuming >0
         memcpy(datahist + i, &tint, 4); // copy to int memory block
@@ -563,8 +567,8 @@ void alldat::spc2chn() {
     memcpy(chn_cstartdate + 5, spc_cstartdate + 7, 3);
 
     // convert realtime to integer of 20ms units as per chn format
-    int_realtime = int(*spc_real_realtime_ptr * 50 + 0.5);
-    int_livetime = int(*spc_real_livetime_ptr * 50 + 0.5);
+    int_realtime = int(spc_real_realtime * 50 + 0.5);
+    int_livetime = int(spc_real_livetime * 50 + 0.5);
 }
 
 void alldat::chn2spc() {
@@ -586,8 +590,8 @@ void alldat::chn2spc() {
     spc_cstartdate[6] = ':';
 
     // convert acquisition time to seconds from 20ms units and store result:
-    *spc_real_realtime_ptr = int_realtime / 50.0;
-    *spc_real_livetime_ptr = int_livetime / 50.0;
+    spc_real_realtime = int_realtime / 50.0;
+    spc_real_livetime = int_livetime / 50.0;
 }
 
 void alldat::spc2UA() {
@@ -713,10 +717,10 @@ void alldat::flexwrite() {
 void alldat::print_summary() {
     chn2spc();
     int i;
-    cout << "\n";
-    cout << "Origional file: " << infilename << "\n";
-    cout << "Detector Description: " << detdesc << "\n";
-    cout << "Sample Description: " << sampdesc << "\n";
+    cout << endl;
+    cout << "Original file: " << infilename << endl;
+    cout << "Detector Description: " << detdesc << endl;
+    cout << "Sample Description: " << sampdesc << endl;
     cout << "start date: ";
     for (i = 0; i < 8; i++) {
         cout << chn_cstartdate[i];
@@ -734,27 +738,28 @@ void alldat::print_summary() {
     for (i = 0; i < 2; i++) {
         cout << chn_cstartsec[i];
     }
-    cout << "\n";
-    cout << "real time: " << *spc_real_realtime_ptr << "\n";
-    cout << "live time: " << *spc_real_livetime_ptr << "\n";
-    cout << "Gnerated events: " << gen_event << "\n\n";
-    cout << "Channels " << *chnum_ptr << "\n\n";
+    cout << endl;
+    cout << "real time: " << spc_real_realtime << endl;
+    cout << "live time: " << spc_real_livetime << endl;
+    cout << "Energy calibration parameters, ecal0: " << ecal0_ptr << " ecal1: " << ecal1_ptr << " ecal2: " << ecal2_ptr << endl;
+    cout << "Gnerated events: " << gen_event << endl;;
+    cout << "Channels " << chnum << "\n\n";
 
 // For debugging:
 //  cout << istarttime[0] << "/" << istarttime[1] << "/" << istarttime[2] << " ";
-//  cout << istarttime[3] << ":" << istarttime[4] << ":" << istarttime[5] << "\n";
+//  cout << istarttime[3] << ":" << istarttime[4] << ":" << istarttime[5] << endl;
 }
 
 class alldat& alldat::operator+=(class alldat &rhs) {
 // no consistency checks between data sizes here.
 // At your own risk!
-    for (int j = 0; j < *this->chnum_ptr; j++) {
+    for (int j = 0; j < this->chnum; j++) {
         *(this->datahist + j) += *(rhs.datahist + j);
     }
-    *this->spc_real_realtime_ptr += *rhs.spc_real_realtime_ptr;
-    *this->spc_real_livetime_ptr += *rhs.spc_real_livetime_ptr;
-    this->int_realtime += *rhs.spc_real_realtime_ptr * 50 + 0.5;
-    this->int_livetime += *rhs.spc_real_livetime_ptr * 50 + 0.5;
+    this->spc_real_realtime += rhs.spc_real_realtime;
+    this->spc_real_livetime += rhs.spc_real_livetime;
+    this->int_realtime += rhs.spc_real_realtime * 50 + 0.5;
+    this->int_livetime += rhs.spc_real_livetime * 50 + 0.5;
     this->gen_event += rhs.gen_event;
     return *this;
 }
@@ -762,16 +767,16 @@ class alldat& alldat::operator+=(class alldat &rhs) {
 class alldat& alldat::operator-=(class alldat &rhs) {
 // no consistency checks between data sizes here.
 // At your own risk!
-    for (int j = 0; j < *this->chnum_ptr; j++) {
+    for (int j = 0; j < this->chnum; j++) {
         *(this->datahist + j) -= *(rhs.datahist + j);
     }
 // Ideally we should add the real valued live time which is in units of 20ms
 // and then redo the conversion.
 // This way will produce a small error :P, oh well...
-    *this->spc_real_realtime_ptr -= *rhs.spc_real_realtime_ptr;
-    *this->spc_real_livetime_ptr -= *rhs.spc_real_livetime_ptr;
-    this->int_realtime -= *rhs.spc_real_realtime_ptr * 50 + 0.5;
-    this->int_livetime -= *rhs.spc_real_livetime_ptr * 50 + 0.5;
+    this->spc_real_realtime -= rhs.spc_real_realtime;
+    this->spc_real_livetime -= rhs.spc_real_livetime;
+    this->int_realtime -= rhs.spc_real_realtime * 50 + 0.5;
+    this->int_livetime -= rhs.spc_real_livetime * 50 + 0.5;
     this->gen_event -= rhs.gen_event;
     return *this;
 }
