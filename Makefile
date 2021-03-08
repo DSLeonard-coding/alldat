@@ -52,16 +52,16 @@ LINK           = $(LD) $(LDFLAGS)
 #Program specific stuff, edit here:
 
 #Objects needed for executables
-OBJS  =  alldat.o fileio.o
+OBJS  =  liballdat.o fileio.o
 
 #Objects needed for libraries
-LIB_alldat_OBJ = alldat.o fileio.o
+LIB_alldat_OBJ = liballdat.o fileio.o
 
 #Libararies needed for executables
 INC_LIBS  =
 
 #Executeables to build
-EXE     = all2all histstats roisum  
+EXE     = alldat histstats roisum  
 
 #Libraries to build
 LIBS	= liballdat.a

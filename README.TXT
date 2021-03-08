@@ -5,8 +5,10 @@ Copyright 2015 Doug Leonard, IBS, all rights reserved.
 
 
 alldat.h Defines a data class for holding ORTEC or similar spectral data, especially from HPGE detectors
-alldat.cpp Defines file readers writers and type conversions.
+liballdat.cpp Defines file readers writers and type conversions.
      IN particular the alldat::flexread() function can read any supported file extension.
+
+fileio.cpp used for reading file into a memory block.
 
 Supporeted files types for reading:
   .chn .Spc .root
@@ -23,7 +25,7 @@ Operator += and -+ now defined for adding and subtracting two files.
 Several executables perform conversions and manipulations.
 Type the name with no arguments for usage:
 
-all2all   reads any file or files, sums and/or subtracts them and outputs to any supported type.
+alldat   reads any file or files, sums and/or subtracts them and outputs to any supported type.
          Can be used to convert from root to root to unify histogram names to the default (only specified histogram is kept).
 
 Usage:add2chn [OPTIONS] input1.ext [+input2.ext] ... [-inputN] .... output.ext
