@@ -97,7 +97,7 @@ int main(int argc, char *argv[])
     }
     if (synerr) {
         cout << endl;
-        cout << "Usage:alldat [OPTIONS]  <infile1>.<ext1> [-a <infile1>.<ext2>] [-s <infileN>.<extN>] ... <outfile>.<ext>" << endl;
+        cout << "Usage:alldat [OPTIONS]  <infile1>.<ext1> [-a <infile1>.<ext2>] ... [-s <infileN>.<extN>] <outfile>.<ext>" << endl;
         cout << endl;
         cout << "    .ext's can designate any supported input or output type, presently: .chn, .spc (input only) or .root" << endl;
         cout << endl;
@@ -105,6 +105,7 @@ int main(int argc, char *argv[])
         cout << "    -a or -s before optional filenames indicates addition or subtraction of spectrum, times and gen_events" << endl;
         cout << "         Any number of files can be added or subtracted " << endl;
         cout << "    -h,-histname=<name> , Required for infile.root to specify the histogram name to read" << endl;
+        cout << "          all TH1-0derived root histogram types are supported automatically." << endl;
         cout << "    -l,--livetime=<seconds> manually set livetime of output" << endl;
         cout << "    -r,--realtime=<seconds> manually set realtime of output" << endl;
         cout << "    -g,--genevents=<seconds> manually set gen_events of output" << endl;
