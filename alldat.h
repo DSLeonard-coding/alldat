@@ -64,8 +64,8 @@ public:
     float sigcal0_ptr, sigcal1_ptr, sigcal2_ptr; // energy cal polynomial parameters
 
 // See time format in comments below:
-    char spc_cstartdate[10] {0}; // asci start date in spc format  DD-MMM-YY1
-    char spc_cstarttime[8] {0}; // asci start time in spc format   HH:MM:SS
+    char spc_cstartdate[11] {0}; // asci start date in spc format  DD-MMM-YY1
+    char spc_cstarttime[9] {0}; // asci start time in spc format   HH:MM:SS
     char defspec[10] {0};  // maybe unused ?
 
     char detdesc[DESCLEN] {0};   // det description string
@@ -161,8 +161,8 @@ private:
 // included in the file memory (non spc file).  Allocated as needed.
     unique_ptr<float> spc_real_realtime_mem;
     unique_ptr<float> spc_real_livetime_mem;
-    char spc_cstartdate_mem[10] {0}; // declare memory spc date string if needed.
-    char spc_cstarttime_mem[8] {0}; // declare memory spc time string if needed.
+    char spc_cstartdate_mem[11] {0}; // declare memory spc date string if needed.
+    char spc_cstarttime_mem[9] {0}; // declare memory spc time string if needed.
 
 // list of root branch definitions
     vector<tuple<string, void*, string>> brvec;

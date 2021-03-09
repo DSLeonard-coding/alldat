@@ -62,7 +62,6 @@ alldat::alldat() {
     brvec.push_back(make_tuple("det_desc", detdesc, "detdesc/C"));
     brvec.push_back(make_tuple("spc_startdate", spc_cstartdate, "spc_cstartdate/C"));
     brvec.push_back(make_tuple("spc_starttime", spc_cstarttime, "spc_cstarttime/C"));
-    brvec.push_back(make_tuple("spc_starttime", spc_cstarttime, "spc_cstarttime/C"));
     brvec.push_back(make_tuple("ecal0", &ecal0_ptr, "ecal0/F"));  // usage may vary, nominally matches ortec std
     brvec.push_back(make_tuple("ecal1", &ecal1_ptr, "ecal1/F"));
     brvec.push_back(make_tuple("ecal2", &ecal2_ptr, "ecal2/F"));
@@ -573,8 +572,8 @@ void alldat::spc2chn() {
 
 void alldat::chn2spc() {
 // copy chn time/date format to spc
-    memcpy(&spc_cstarttime[0], &spc_cstarttime[0], 8);
-    memcpy(&spc_cstartdate[0], &spc_cstartdate[0], 10);
+//    memcpy(&spc_cstarttime[0], &spc_cstarttime[0], 8);
+//    memcpy(&spc_cstartdate[0], &spc_cstartdate[0], 10);
 
     memcpy(spc_cstarttime + 0, chn_cstarttime + 0, 2);
     memcpy(spc_cstarttime + 3, chn_cstarttime + 2, 2);
@@ -721,6 +720,7 @@ void alldat::print_summary() {
     cout << "Original file: " << infilename << endl;
     cout << "Detector Description: " << detdesc << endl;
     cout << "Sample Description: " << sampdesc << endl;
+// for dbg    cout << "SPC cstartdate" << spc_cstartdate << endl;
     cout << "start date: ";
     for (i = 0; i < 8; i++) {
         cout << chn_cstartdate[i];
