@@ -55,8 +55,8 @@ using namespace std;
  */
 alldat::alldat() {
     // initialize Root Branch definitions:
-    brvec.push_back(make_tuple("real_time_sec", &spc_real_realtime, "real_time_sec/F"));
-    brvec.push_back(make_tuple("live_time_sec", &spc_real_livetime, "live_time_sec/F"));
+    brvec.push_back(make_tuple("real_time_sec", &spc_realtime, "real_time_sec/F"));
+    brvec.push_back(make_tuple("live_time_sec", &spc_livetime, "live_time_sec/F"));
     brvec.push_back(make_tuple("gen_evt_cnt", &gen_event, "gen_evt_cnt/I"));
     brvec.push_back(make_tuple("samp_desc", sampdesc, "sampdesc/C"));
     brvec.push_back(make_tuple("det_desc", detdesc, "detdesc/C"));
@@ -72,8 +72,8 @@ alldat::alldat() {
 
     //  A bunch of dummy values:
     memcpy(chn_cstartsec, "00", 2);
-    int_realtime = 0;
-    int_livetime = 0;
+    realtime_20ms = 0;
+    livetime_20ms = 0;
     memcpy(chn_cstartdate, "01Jan001", 9);
     memcpy(chn_cstarttime, "0000", 5);
     startchan = 0;
@@ -151,11 +151,11 @@ int alldat::readspc() {
     memcpy(&chnum,spcmemblock + w2b(33),2); // number of channels, 2 byte short
     memcpy(&startchan,spcmemblock + w2b(34),2); // first physical channel, 2 ybte short
 
-    memcpy(&spc_real_realtime,spcmemblock + w2b(46),4); // 4 byte float
+    memcpy(&spc_realtime,spcmemblock + w2b(46),4); // 4 byte float
 // alternative notation if we ever need to cast to doubles for some reason.
 //    spc_real_realtime_ptr=*(uint32_t*)(spcmemblock + w2b(46)); // 4 byte float
 
-    memcpy(&spc_real_livetime,spcmemblock + w2b(48),4); // 4 byte float
+    memcpy(&spc_livetime,spcmemblock + w2b(48),4); // 4 byte float
 
     memcpy(&seg,spcmemblock + w2b(43),2);  //2 byte short int
     memcpy(&mca,spcmemblock + w2b(42),2);  // 2 byte short int
@@ -270,8 +270,8 @@ void alldat::writechn() {
         file.write((char*) &mca, 2);  // offset 2
         file.write((char*) &seg, 2);   // offset 4
         file.write((char*) &chn_cstartsec, 2); // offset 6
-        file.write((char*) &int_realtime, 4); //offset 8
-        file.write((char*) &int_livetime, 4); //offset 12
+        file.write((char*) &realtime_20ms, 4); //offset 8
+        file.write((char*) &livetime_20ms, 4); //offset 12
         file.write((char*) &chn_cstartdate, 8); //offset 16
         file.write((char*) &chn_cstarttime, 4); //offset 24
         file.write((char*) &startchan, 2); //offset 28
@@ -359,8 +359,8 @@ int alldat::readchn() {
     memcpy(&mca, spcmemblock + 2, 2);  // two bytes short int
     memcpy(&seg, spcmemblock + 4, 2);  // two bytes short int
     memcpy(chn_cstartsec + 0, spcmemblock + 6, 2);
-    memcpy(&int_realtime, spcmemblock + 8, 4);
-    memcpy(&int_livetime, spcmemblock + 12, 4);
+    memcpy(&realtime_20ms, spcmemblock + 8, 4);
+    memcpy(&livetime_20ms, spcmemblock + 12, 4);
     memcpy(chn_cstartdate, spcmemblock + 16, 8);
     memcpy(chn_cstarttime, spcmemblock + 24, 4);
     memcpy(&startchan, spcmemblock + 28, 2);  // two bytes short int
@@ -566,8 +566,8 @@ void alldat::spc2chn() {
     memcpy(chn_cstartdate + 5, spc_cstartdate + 7, 3);
 
     // convert realtime to integer of 20ms units as per chn format
-    int_realtime = int(spc_real_realtime * 50 + 0.5);
-    int_livetime = int(spc_real_livetime * 50 + 0.5);
+    realtime_20ms = int(spc_realtime * 50 + 0.5);
+    livetime_20ms = int(spc_livetime * 50 + 0.5);
 }
 
 void alldat::chn2spc() {
@@ -589,8 +589,8 @@ void alldat::chn2spc() {
     spc_cstartdate[6] = ':';
 
     // convert acquisition time to seconds from 20ms units and store result:
-    spc_real_realtime = int_realtime / 50.0;
-    spc_real_livetime = int_livetime / 50.0;
+    spc_realtime = realtime_20ms / 50.0;
+    spc_livetime = livetime_20ms / 50.0;
 }
 
 void alldat::spc2UA() {
@@ -739,8 +739,8 @@ void alldat::print_summary() {
         cout << chn_cstartsec[i];
     }
     cout << endl;
-    cout << "real time: " << spc_real_realtime << endl;
-    cout << "live time: " << spc_real_livetime << endl;
+    cout << "real time: " << spc_realtime << endl;
+    cout << "live time: " << spc_livetime << endl;
     cout << "Energy calibration parameters, ecal0: " << ecal0_ptr << " ecal1: " << ecal1_ptr << " ecal2: " << ecal2_ptr << endl;
     cout << "Gnerated events: " << gen_event << endl;;
     cout << "Channels " << chnum << "\n\n";
@@ -756,10 +756,10 @@ class alldat& alldat::operator+=(class alldat &rhs) {
     for (int j = 0; j < this->chnum; j++) {
         *(this->datahist + j) += *(rhs.datahist + j);
     }
-    this->spc_real_realtime += rhs.spc_real_realtime;
-    this->spc_real_livetime += rhs.spc_real_livetime;
-    this->int_realtime += rhs.spc_real_realtime * 50 + 0.5;
-    this->int_livetime += rhs.spc_real_livetime * 50 + 0.5;
+    this->spc_realtime += rhs.spc_realtime;
+    this->spc_livetime += rhs.spc_livetime;
+    this->realtime_20ms += rhs.spc_realtime * 50 + 0.5;
+    this->livetime_20ms += rhs.spc_livetime * 50 + 0.5;
     this->gen_event += rhs.gen_event;
     return *this;
 }
@@ -773,10 +773,10 @@ class alldat& alldat::operator-=(class alldat &rhs) {
 // Ideally we should add the real valued live time which is in units of 20ms
 // and then redo the conversion.
 // This way will produce a small error :P, oh well...
-    this->spc_real_realtime -= rhs.spc_real_realtime;
-    this->spc_real_livetime -= rhs.spc_real_livetime;
-    this->int_realtime -= rhs.spc_real_realtime * 50 + 0.5;
-    this->int_livetime -= rhs.spc_real_livetime * 50 + 0.5;
+    this->spc_realtime -= rhs.spc_realtime;
+    this->spc_livetime -= rhs.spc_livetime;
+    this->realtime_20ms -= rhs.spc_realtime * 50 + 0.5;
+    this->livetime_20ms -= rhs.spc_livetime * 50 + 0.5;
     this->gen_event -= rhs.gen_event;
     return *this;
 }

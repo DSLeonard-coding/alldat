@@ -180,10 +180,10 @@ int main(int argc, char *argv[])
     data.outfilename = argv[argc - 1];
 // apply user metadata overrides
     if (realtime_arg) {
-        data.spc_real_realtime = realtime_arg;
+        data.spc_realtime = realtime_arg;
     }
     if (livetime_arg) {
-        data.spc_real_livetime = livetime_arg;
+        data.spc_livetime = livetime_arg;
     }
     if (gen_event_arg) {
         data.gen_event = gen_event_arg;

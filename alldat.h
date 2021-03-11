@@ -45,10 +45,10 @@ public:
     short mca, seg; // mca dev type and segment number
 // spc holds real and live time in two places, with differing precision:
 //    unique_ptr<float> spc_real_livetime_ptr{new float}; //sec, from the primary spc header 4 bytes
-    float spc_real_livetime; //sec, from the primary spc header 4 bytes
-    float spc_real_realtime; //sec, from the primary spc header 4 bytes
+    float spc_livetime; //sec, from the primary spc header 4 bytes
+    float spc_realtime; //sec, from the primary spc header 4 bytes
 
-    int int_realtime{0},int_livetime{0}; // in chn format, 20 ms units
+    int realtime_20ms{0},livetime_20ms{0}; // in chn format, 20 ms units
 
 // next two not fully implemented (never recalculated) and not seemingly useful:
     char   spc_acq_char_livetime; // from acq record in spc
@@ -159,10 +159,10 @@ private:
 
 // declare memory to hold floating acquisition times (Spc format) and spc date formats in cases where it's not
 // included in the file memory (non spc file).  Allocated as needed.
-    unique_ptr<float> spc_real_realtime_mem;
-    unique_ptr<float> spc_real_livetime_mem;
-    char spc_cstartdate_mem[11] {0}; // declare memory spc date string if needed.
-    char spc_cstarttime_mem[9] {0}; // declare memory spc time string if needed.
+//    unique_ptr<float> spc_real_realtime_mem;
+//    unique_ptr<float> spc_real_livetime_mem;
+//    char spc_cstartdate_mem[11] {0}; // declare memory spc date string if needed.
+//    char spc_cstarttime_mem[9] {0}; // declare memory spc time string if needed.
 
 // list of root branch definitions
     vector<tuple<string, void*, string>> brvec;
