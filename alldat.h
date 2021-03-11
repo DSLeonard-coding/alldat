@@ -125,7 +125,8 @@ public:
     //0123456789
     //DD-MMM-YY1  spc_cstartdate  // Month as letters ex: Jan
     //DDMMMYY1    chn_cstartdate // Month as letters ex: Jan
-
+    //DD/MM/YY    spe_cstartdate  // Month as numbers like inst istarttime
+    //
     //HH:MM:SS    spc_cstarttime
     //HHMM        chn_cstarttime
     //SS          chn_cstartsec
@@ -150,6 +151,9 @@ private:
     char chn_cstartsec[4] {0};
     // 0,1: DD, 2--4: MMM(letters), 5--6: YY, 7: 1 for after 2000 else 0
     char chn_cstartdate[9]= {'0','1','J','a','n','0','0','1','\0'};
+    char spe_cstartdate[9] {0}; // asci start date in spe format  DD/MM/YY
+
+
     // Decalare all memory with object ownership, but it won't all be allocated.
     //  Some items are only allocated if not already containted in the file memory.
     unique_ptr <char []> file_mem;  // declare pointer to receive file contents.
