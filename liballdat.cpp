@@ -62,12 +62,12 @@ alldat::alldat() {
     brvec.push_back(make_tuple("det_desc", detdesc, "detdesc/C"));
     brvec.push_back(make_tuple("spc_startdate", spc_cstartdate, "spc_cstartdate/C"));
     brvec.push_back(make_tuple("spc_starttime", spc_cstarttime, "spc_cstarttime/C"));
-    brvec.push_back(make_tuple("ecal0", &ecal0_ptr, "ecal0/F"));  // usage may vary, nominally matches ortec std
-    brvec.push_back(make_tuple("ecal1", &ecal1_ptr, "ecal1/F"));
-    brvec.push_back(make_tuple("ecal2", &ecal2_ptr, "ecal2/F"));
-    brvec.push_back(make_tuple("sigcal0", &sigcal0_ptr, "ecal0/F"));  // usage may vary, nominally matches ortec std
-    brvec.push_back(make_tuple("sigcal1", &sigcal0_ptr, "sigcal1/F"));
-    brvec.push_back(make_tuple("sigcal2", &sigcal0_ptr, "sigcal2/F"));
+    brvec.push_back(make_tuple("ecal0", &ecal0, "ecal0/F"));  // usage may vary, nominally matches ortec std
+    brvec.push_back(make_tuple("ecal1", &ecal1, "ecal1/F"));
+    brvec.push_back(make_tuple("ecal2", &ecal2, "ecal2/F"));
+    brvec.push_back(make_tuple("sigcal0", &sigcal0, "ecal0/F"));  // usage may vary, nominally matches ortec std
+    brvec.push_back(make_tuple("sigcal1", &sigcal0, "sigcal1/F"));
+    brvec.push_back(make_tuple("sigcal2", &sigcal0, "sigcal2/F"));
     brvec.push_back(make_tuple("istarttime", &istarttime, "arr[7]/I"));
 
     //  A bunch of dummy values:
@@ -78,9 +78,9 @@ alldat::alldat() {
     memcpy(chn_cstarttime, "0000", 5);
     startchan = 0;
     int offset = 32 + (chnum) * 4;
-    ecal0_ptr=0;
-    ecal1_ptr=1;
-    ecal2_ptr=0;
+    ecal0=0;
+    ecal1=1;
+    ecal2=0;
 
     memcpy(detdesc, "Data", 5);
     detdesc_len = 15;
@@ -201,14 +201,14 @@ int alldat::readspc() {
 //   tmp_realtime[10]='\0';
 
 // Calibration record data: ( this record indexed by 2 byte words starting at 1)
-    memcpy(&ecal0_ptr, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 11, 4); // 4 byte float
-    memcpy(&ecal1_ptr, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 13, 4); // 4 byte float
-    memcpy(&ecal2_ptr, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 15, 4); // 4 byte float
-    memcpy(&sigcal0_ptr, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 17, 4); // 4 byte float
-    memcpy(&sigcal1_ptr, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 19, 4); // 4 byte float
-    memcpy(&sigcal2_ptr, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 21, 4); // 4 byte float
+    memcpy(&ecal0, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 11, 4); // 4 byte float
+    memcpy(&ecal1, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 13, 4); // 4 byte float
+    memcpy(&ecal2, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 15, 4); // 4 byte float
+    memcpy(&sigcal0, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 17, 4); // 4 byte float
+    memcpy(&sigcal1, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 19, 4); // 4 byte float
+    memcpy(&sigcal2, spcmemblock + (128) * (*calrec1_ptr - 1) - 2 + (2) * 21, 4); // 4 byte float
 
-//  cout << hex << ecal0_ptr << " : " << ecal1_ptr << " : " << ecal2_ptr << endl;
+//  cout << hex << ecal0_ptr << " : " << ecal1 << " : " << ecal2 << endl;
 
 // Detector and sample description records:
 //  detdesc=(char *)(spcmemblock+128*(*detdrp_ptr-1));
@@ -284,12 +284,12 @@ void alldat::writechn() {
         j = 0;
         file.write((char*) &j, 2); // offset 2, reserved value
 // assigning default calibration values:
-        file.write((char*) &ecal0_ptr, 4); // offset 4, energy cal intercept
-        file.write((char*) &ecal1_ptr, 4); // offset 8, energy cal slope
-        file.write((char*) &ecal2_ptr, 4); // offset 12 energy cal quad
-        file.write((char*) &sigcal0_ptr, 4); // offset 16, peak shape cal  intercept
-        file.write((char*) &sigcal1_ptr, 4); // offset 20, peak shape cal slope
-        file.write((char*) &sigcal2_ptr, 4); // offset 24, peak shape cal quad
+        file.write((char*) &ecal0, 4); // offset 4, energy cal intercept
+        file.write((char*) &ecal1, 4); // offset 8, energy cal slope
+        file.write((char*) &ecal2, 4); // offset 12 energy cal quad
+        file.write((char*) &sigcal0, 4); // offset 16, peak shape cal  intercept
+        file.write((char*) &sigcal1, 4); // offset 20, peak shape cal slope
+        file.write((char*) &sigcal2, 4); // offset 24, peak shape cal quad
 
 // Detector and sample description not converted from spc data (but is copied from chn reads)
 // clear to the programmer how or if the Spc description records (> 64 bytes) relate to the chn descriptions (<64 bytes).
@@ -381,12 +381,12 @@ int alldat::readchn() {
 //        exit(EXIT_FAILURE);
     }
 
-    memcpy(&ecal0_ptr, spcmemblock + offset + 4, 4);  // 4 bytes float
-    memcpy(&ecal1_ptr, spcmemblock + offset + 8, 4);  // 4 bytes float
-    memcpy(&ecal2_ptr, spcmemblock + offset + 12, 4);  // 4 bytes float
-    memcpy(&sigcal0_ptr, spcmemblock + offset + 16, 4);  // 4 bytes float
-    memcpy(&sigcal1_ptr, spcmemblock + offset + 20, 4);  // 4 bytes float
-    memcpy(&sigcal2_ptr, spcmemblock + offset + 24, 4);  // 4 bytes float
+    memcpy(&ecal0, spcmemblock + offset + 4, 4);  // 4 bytes float
+    memcpy(&ecal1, spcmemblock + offset + 8, 4);  // 4 bytes float
+    memcpy(&ecal2, spcmemblock + offset + 12, 4);  // 4 bytes float
+    memcpy(&sigcal0, spcmemblock + offset + 16, 4);  // 4 bytes float
+    memcpy(&sigcal1, spcmemblock + offset + 20, 4);  // 4 bytes float
+    memcpy(&sigcal2, spcmemblock + offset + 24, 4);  // 4 bytes float
 
     memcpy(&detdesc_len, spcmemblock + offset + 256, 1);  // one byte
     memcpy(&detdesc, spcmemblock + offset + 257, (short) detdesc_len);  // det description
@@ -439,8 +439,8 @@ void alldat::make_TH1() {
         title = "TH1";
     }
 // **FIXME:  This could still be wrong:
-    double e_low = 1 + (ecal0_ptr) - 0.5 * (ecal1_ptr);
-    double e_hi = chnum * (ecal1_ptr);
+    double e_low = 1 + (ecal0) - 0.5 * (ecal1);
+    double e_hi = chnum * (ecal1);
     switch (root_type) {
         case TH1F_TYPE:
             roothist_ptr.reset((TH1*) (new TH1F("spec", title.c_str(), chnum, e_low, e_hi)));
@@ -741,8 +741,8 @@ void alldat::print_summary() {
     cout << endl;
     cout << "real time: " << spc_realtime << endl;
     cout << "live time: " << spc_livetime << endl;
-    cout << "Energy calibration parameters, ecal0: " << ecal0_ptr << " ecal1: " << ecal1_ptr << " ecal2: " << ecal2_ptr << endl;
-    cout << "Gnerated events: " << gen_event << endl;;
+    cout << "Energy calibration parameters, ecal0: " << ecal0 << " ecal1: " << ecal1 << " ecal2: " << ecal2 << endl;
+    cout << "Gnerated events: " << gen_event << endl;
     cout << "Channels " << chnum << "\n\n";
 
 // For debugging:

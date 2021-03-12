@@ -41,7 +41,6 @@ int main(int argc, char* argv[]) {
   alldat sumdata;
 
   alldat *data[argc-2]; // 0 is command and last is output name
-  cout << "argv: ", argv[1]; argc;
   sumdata.infilename=argv[1];
   sumdata.flexread();
   sumdata.print_summary();

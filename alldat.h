@@ -60,8 +60,8 @@ public:
     float *fdatahist=nullptr;   // 4 byte real histogram data for float spc file
     TH1 *roothist=nullptr; // TH1F or TH1I only available after explicit method calls.
 
-    float ecal0_ptr, ecal1_ptr, ecal2_ptr; // energy cal polynomial parameters
-    float sigcal0_ptr, sigcal1_ptr, sigcal2_ptr; // energy cal polynomial parameters
+    float ecal0, ecal1, ecal2; // energy cal polynomial parameters
+    float sigcal0, sigcal1, sigcal2; // energy cal polynomial parameters
 
 // See time format in comments below:
     char spc_cstartdate[11] {0}; // asci start date in spc format  DD-MMM-YY1
