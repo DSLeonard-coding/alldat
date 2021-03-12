@@ -30,6 +30,7 @@
 #include <string>
 #include <iostream>
 #include <cstring>
+#include <sstream>
 #include <stdlib.h>
 #include <math.h>
 #include <map>
@@ -47,6 +48,9 @@
 #include <tuple>
 #include <stdint.h>
 #include "fileio.h"
+
+#define INT_DATA 1
+#define FLOAT_DATA 5
 
 using namespace std;
 
@@ -78,17 +82,32 @@ alldat::alldat() {
     memcpy(chn_cstarttime, "0000", 5);
     startchan = 0;
     int offset = 32 + (chnum) * 4;
-    ecal0=0;
-    ecal1=1;
-    ecal2=0;
+    ecal0 = 0;
+    ecal1 = 1;
+    ecal2 = 0;
 
     memcpy(detdesc, "Data", 5);
     detdesc_len = 15;
     memcpy(sampdesc, detdesc, detdesc_len);
     sampdesc_len = detdesc_len;
     // fill out alternative time formats:
+
+    months["Jan"] = 1;
+    months["Feb"] = 2;
+    months["Mar"] = 3;
+    months["Apr"] = 4;
+    months["May"] = 5;
+    months["Jun"] = 6;
+    months["Jul"] = 7;
+    months["Aug"] = 8;
+    months["Sep"] = 9;
+    months["Oct"] = 10;
+    months["Nov"] = 11;
+    months["Dec"] = 12;
+
     chn2spc(); // convert them into spc format too
     spc2UA(); // and UA
+
 }
 
 /*
@@ -142,33 +161,33 @@ int alldat::readspc() {
 //    cout << ":" << *(testc+i) << ": \n";
 //  }
 // get the header data
-    memcpy(&ft1,spcmemblock + w2b(1),2); // file type .. should be one, two byte short int.
+    memcpy(&ft1, spcmemblock + w2b(1), 2); // file type .. should be one, two byte short int.
     if (ft1 != 1) {
         cout << "Wrong file type (INFTYP)  \n";
         return 0;
 //        exit(EXIT_FAILURE);
     }
-    memcpy(&chnum,spcmemblock + w2b(33),2); // number of channels, 2 byte short
-    memcpy(&startchan,spcmemblock + w2b(34),2); // first physical channel, 2 ybte short
+    memcpy(&chnum, spcmemblock + w2b(33), 2); // number of channels, 2 byte short
+    memcpy(&startchan, spcmemblock + w2b(34), 2); // first physical channel, 2 ybte short
 
-    memcpy(&spc_realtime,spcmemblock + w2b(46),4); // 4 byte float
+    memcpy(&spc_realtime, spcmemblock + w2b(46), 4); // 4 byte float
 // alternative notation if we ever need to cast to doubles for some reason.
 //    spc_real_realtime_ptr=*(uint32_t*)(spcmemblock + w2b(46)); // 4 byte float
 
-    memcpy(&spc_livetime,spcmemblock + w2b(48),4); // 4 byte float
+    memcpy(&spc_livetime, spcmemblock + w2b(48), 4); // 4 byte float
 
-    memcpy(&seg,spcmemblock + w2b(43),2);  //2 byte short int
-    memcpy(&mca,spcmemblock + w2b(42),2);  // 2 byte short int
+    memcpy(&seg, spcmemblock + w2b(43), 2);  //2 byte short int
+    memcpy(&mca, spcmemblock + w2b(42), 2);  // 2 byte short int
 
 // Determine the data type and read the data
-    memcpy(&ft2,spcmemblock + w2b(2),2); // two byte short int
+    memcpy(&ft2, spcmemblock + w2b(2), 2); // two byte short int
 
-    if (ft2 == 1) {  // integer data
+    if (ft2 == INT_DATA) {  // integer data
         cout << "   Parsing integer Spc data \n";
         datahist = (int*) (spcmemblock + (128) * (*spctrp_ptr - 1)); // the data, 128 byte records
 // convert to float data.
         int2float();
-    } else if (ft2 == 5) {
+    } else if (ft2 == FLOAT_DATA) {
         cout << "     Parsing floating point Spc data \n";
         fdatahist = (float*) (spcmemblock + (128) * (*spctrp_ptr - 1)); // the data, 128 byte records
 // convert to integer data
@@ -553,6 +572,105 @@ void alldat::float2int() {
         memcpy(datahist + i, &tint, 4); // copy to int memory block
     }
 }
+
+void alldat::writespe() {
+    spc2UA();
+    int *is = &istarttime[0]; // abreviation
+    ofstream file(outfilename.c_str(), ios::out | ios::trunc);
+    file << "File created by liballdat";
+    file << "$DET_DESC:" << endl; // unofficial fields are officially allowed.
+    file << detdesc << endl;
+    file << "$SPEC_ID:" << endl;
+    file << sampdesc << endl;
+    file << "$DATE_MEA:" << endl;
+    file << std::setfill('0')
+            << std::setw(2) << is[1] << std::setw(1) << "/"   // MM/
+            << std::setw(2) << is[2] << std::setw(1) << "/"   // DD/
+            << std::setw(4) << is[0] << std::setw(1) << " "   // "YYYY "
+            << std::setw(2) << is[3] << std::setw(1) << ":"   // "HH:"
+            << std::setw(2) << is[4] << std::setw(1) << ":"   // "MM:"
+            << std::setw(2) << is[5] << std::setw(1) << " "   // "SS:"
+            << endl;
+    file << "$MEAS_TIM:" << endl;
+    file << spc_livetime << " " << spc_realtime << endl;
+    file << "$ENER_FIT:" << endl;
+    file << ecal0 << " " << ecal1 << endl;
+    file << "$DATA:" << endl;
+    //Poorly worded documentation indicates # of channels, but real world seems to say max channel num.
+    file << 0 << " " << chnum - 1 << endl;
+    for (int i = 0; i < chnum; i++) {
+        file << setfill(' ') << std::setw(14) << std::right << fdatahist[i] << endl;
+    }
+    file.close();
+}
+
+int alldat::readspe() {
+    int retval{0};
+    string line;
+    stringstream ss;
+    ifstream file(infilename.c_str(), ios::in);
+    string temp;
+    string mon, dd, decade, yy;
+    int imon;
+    while (getline(file, line)) {
+        string nextline="";
+        getline(file, nextline);
+        ss.clear();
+        ss.str("");
+        ss << std::setw(0);
+        ss.str(nextline);
+        if (line == "$DET_DESC:") {
+            memcpy(detdesc,nextline.c_str(),min((int)nextline.length(),(int)(DESCLEN)));
+        } else if (line == "$SPEC_ID:") {
+            memcpy(sampdesc,nextline.c_str(),min((int)nextline.length(),(int)(DESCLEN)));
+        } else if (line == "$ENER_FIT:") {
+            ss >> ecal0 >> ecal1;
+        } else if (line == "$ENER_FIT:") {
+            ss >> ecal0 >> ecal1;
+        } else if (line == "$MEAS_TIM:") {
+            ss >> spc_livetime >> spc_realtime;
+        } else if (line == "$DATE_MEA:") {
+            ss
+                    >> std::setw(2) >> imon >> std::setw(1) >> temp   // MM/
+                    >> std::setw(2) >> dd >> std::setw(1) >> temp   // DD/
+                    >> std::setw(2) >> decade >> yy ;   // "YYYY "
+            ss >> spc_cstarttime; // direct copy
+            for (auto m : months) { // reverse lookup of month to string.
+                if (m.second == imon) {
+                    mon = m.first;
+                }
+            }
+            ss.str(""); // reformat date to spc format.
+            ss << std::setfill('0')
+                    << std::setw(2) << dd << std::setw(1) << "-"   // DD/
+                    << std::setw(3) << mon << std::setw(1) << "-"   // MMM/
+                    << std::setw(2) << yy << std::setw(1) << "1";   // "YY1"
+            ss >> spc_cstartdate;
+        } else if (line == "$DATA:") {
+            ss >> startchan >> chnum;
+            chnum++;
+            fblock.reset(new float[chnum]); // reallocate
+            iblock.reset(new int[chnum]); // reallocate
+            fdatahist=fblock.get();
+            datahist=iblock.get();
+            for (int i = startchan; i < chnum; i++) {
+                getline(file, nextline);
+                ss.clear();
+                ss.str("");
+                ss << nextline;
+                ss >> fdatahist[i];
+            //*TODO should probably abandon integer interface altogether
+            //  root does.  It's only needed during accumulation.
+                datahist[i]=fdatahist[i];
+             }
+            retval=1;  // got all spectrum data.
+        }
+    }
+    spc2chn();
+    spc2UA();
+    return retval;
+}
+
 void alldat::spc2chn() {
 //conversions...
 // copy start time to chn format
@@ -636,30 +754,16 @@ void alldat::spc2UA() {
     const char *sec_ptr = &tempstarttime[6];
 
     // get all the integers into UA format
-    istarttime[0] = atoi(yr_ptr);    //year
+    istarttime[0] = atoi(yr_ptr)+2000; //year
     istarttime[2] = atoi(day_ptr);    //day
     istarttime[3] = atoi(hr_ptr);    //hour
     istarttime[4] = atoi(min_ptr);    //hour
     istarttime[5] = atoi(sec_ptr);    //hour
 
-    map<const string, int> months;
-    months["Jan"] = 1;
-    months["Feb"] = 2;
-    months["Mar"] = 3;
-    months["Apr"] = 4;
-    months["May"] = 5;
-    months["Jun"] = 6;
-    months["Jul"] = 7;
-    months["Aug"] = 8;
-    months["Sep"] = 9;
-    months["Oct"] = 10;
-    months["Nov"] = 11;
-    months["Dec"] = 12;
-
     istarttime[1] = 1;
     auto it = months.find(temp_month);
     if (it == months.end()) {
-        cout << "Invalid month string " << temp_month << "  Assuming 'Jan'\n";
+        cout << "Invalid month string '" << temp_month << "'  Assuming 'Jan'\n";
     } else {
         istarttime[1] = it->second;
     }
@@ -673,20 +777,13 @@ int alldat::flexread() {
     std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
     int retval = 0;
     if (ext == "chn") {
-        if (readchn()) {
-            ;
-            retval = 1;
-        }
+        retval = readchn();
     } else if (ext == "spc") {
-        if (readspc()) {
-            ;
-            retval = 1;
-        }
+        retval=readspc();
     } else if (ext == "root") {
-        if (readroot()) {
-            ;
-            retval = 1;
-        }
+        retval=readroot();
+    } else if (ext == "spe") {
+        retval=readspe();
     } else {
         cout << "Input file type with extension ." << ext << " is not supported" << endl;
     }
@@ -705,6 +802,8 @@ void alldat::flexwrite() {
         writechn();
     } else if (ext == "root") {
         writeroot();
+    } else if (ext == "spe") {
+        writespe();
     } else {
         cout << "Output file type with extension ." << ext << " is not supported" << endl;
     }

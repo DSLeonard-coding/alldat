@@ -23,6 +23,7 @@
 #include <iostream>
 #include <array>
 #include <memory>
+#include <map>
 #include <TH1.h>
 #define DESCLEN 63
 #define TH1F_TYPE 1
@@ -89,8 +90,10 @@ public:
     int readspc();   // reads chn file
     int readchn();   // reads spc file
     int readroot();   // reads root file
+    int readspe();
     void writechn();  // etc...
     void writeroot();
+    void writespe();  // write spe asci file format.
     int  flexread();  // reads file based on file extension
     void  flexwrite();  // writes file based on file extension
 
@@ -125,7 +128,7 @@ public:
     //0123456789
     //DD-MMM-YY1  spc_cstartdate  // Month as letters ex: Jan
     //DDMMMYY1    chn_cstartdate // Month as letters ex: Jan
-    //DD/MM/YY    spe_cstartdate  // Month as numbers like inst istarttime
+    //DD/MM/YYYY    spe_cstartdate  // Month as numbers like inst istarttime
     //
     //HH:MM:SS    spc_cstarttime
     //HHMM        chn_cstarttime
@@ -152,7 +155,7 @@ private:
     // 0,1: DD, 2--4: MMM(letters), 5--6: YY, 7: 1 for after 2000 else 0
     char chn_cstartdate[9]= {'0','1','J','a','n','0','0','1','\0'};
     char spe_cstartdate[9] {0}; // asci start date in spe format  DD/MM/YY
-
+    map<const string, int> months; // names of months.
 
     // Decalare all memory with object ownership, but it won't all be allocated.
     //  Some items are only allocated if not already containted in the file memory.
