@@ -99,7 +99,7 @@ int main(int argc, char *argv[])
         cout << endl;
         cout << "Usage:alldat [OPTIONS]  <infile1>.<ext1> [-a <infile1>.<ext2>] ... [-s <infileN>.<extN>] <outfile>.<ext>" << endl;
         cout << endl;
-        cout << "    .ext's can designate any supported input or output type, presently: .chn, .spc (input only) or .root" << endl;
+        cout << "    .ext's can designate any supported input or output type, presently: .chn, .spe, .spc (input only) or .root" << endl;
         cout << endl;
         cout << "    Options: " << endl;
         cout << "    -a or -s before optional filenames indicates addition or subtraction of spectrum, times and gen_events" << endl;

@@ -78,7 +78,7 @@ int main(int argc, char* argv[])
         cout << "Usage:histstats [OPTIONS] input1.ext" << endl;
         cout << endl;
         cout << "    Options: -h,-histname=<name> , Required for infile.root to specify histogram name to read" << endl;
-        cout << "    Filenames can be any type with input  support : .chn, .spc .root, maybe more" << endl;
+        cout << "    Filenames can be any type with input  support : .chn, .spe , .spc .root, maybe more" << endl;
         cout << "    Conversion fromm .root to .root may be useful to unify histogram names, to the default" << endl;
         cout << "       ... or to generate the metadata structure." << endl;
         cout << endl;
