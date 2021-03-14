@@ -72,8 +72,8 @@ LIBS	= liballdat.a
 SOURCE_DIRS =
 
 install: all
-	cp $(EXE) $(INSTALL_PATH)
-	cp $(LIBS)  $(LIB_INSTALL_PATH)
+	mv $(EXE) $(INSTALL_PATH)
+	mv $(LIBS)  $(LIB_INSTALL_PATH)
 
 
 all: $(LIBS) $(EXE)
