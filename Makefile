@@ -2,7 +2,7 @@
 #Includes header depends, library install, and directory dependencies
 
 local_bin ?= ./bin
-local_bin ?= ./lib
+local_lib ?= ./lib
 
 INSTALL_PATH   = $(local_bin)/
 LIB_INSTALL_PATH = $(local_lib)
