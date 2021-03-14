@@ -1,11 +1,12 @@
 #!/bin/bash
+#run with batchsub basefilename firstrun lastrun
+#
 dbglvl=2 # higher is more output, 0 for none.
 data_top_dir="/data/HPGe/2010_canberra_hpge"
 output_top_dir="/home/dleonard/HPGe_chn_data/2010_canberra_hpge"
 ROI_lo_bin=200
 ROI_hi_bin=8192
 # sums will print to $output_top_dir/runsums.txt
-
 
 msg () {
   if [[ $dbglvl -ge $2 ]]; then
@@ -82,12 +83,13 @@ while read fullfilename; do
      msg "    $fullfilename" 2
      msg "         - $prev_run_full_name" 2
      msg "         = $chn_sub_full_name" 2  
-       binsum=`~dleonard/codes/spc2chn/subspc2chn "$fullfilename" "$prev_run_full_name" "$chn_sub_full_name" | grep binsum | awk -F ' ' '{print $2}'`
+     alldat "$fullfilename" "-s $prev_run_full_name" "$chn_sub_full_name" | grep binsum | awk -F ' ' '{print $2}'
+     binsum =`roisum "$chn_sub_full_name" | grep binsum | awk -F ' ' '{print $2}'
      msg "" 2
      msg "ROI from $ROI_lo_bin : $ROI_hi_bin:" 2
      msg "ROI sum: $binsum" 2
      msg "" 2
-     echo "$binsum $chn_sub_full_name" >> "${output_top_dir}/runsums.txt"
+     echo "$chn_sub_full_name $binsum" >> "${output_top_dir}/runsums.txt"
 done < <(find ${data_top_dir} -iname "*.Spc" | sort -k 1)
 
 

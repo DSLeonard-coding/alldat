@@ -1,2 +1,0 @@
-#!/bin/bash
-./subspc2chn 141224_hgpe_acient_canberra_oring-AB-re_sample_5l.008.Spc  141224_hgpe_acient_canberra_oring-AB-re_sample_5l.008.Spc    test.chn
