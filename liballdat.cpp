@@ -593,6 +593,8 @@ void alldat::writespe() {
             << endl;
     file << "$MEAS_TIM:" << endl;
     file << spc_livetime << " " << spc_realtime << endl;
+    file << "$GEN_EVNTS:" << endl;  // custom option
+    file << gen_event << endl;
     file << "$ENER_FIT:" << endl;
     file << ecal0 << " " << ecal1 << endl;
     file << "$DATA:" << endl;
@@ -629,6 +631,8 @@ int alldat::readspe() {
             ss >> ecal0 >> ecal1;
         } else if (line == "$MEAS_TIM:") {
             ss >> spc_livetime >> spc_realtime;
+        } else if (line == "$GEN_EVNTS:") { // custom option
+            ss >> gen_event;
         } else if (line == "$DATE_MEA:") {
             ss
                     >> std::setw(2) >> imon >> std::setw(1) >> temp   // MM/
