@@ -577,7 +577,7 @@ void alldat::writespe() {
     spc2UA();
     int *is = &istarttime[0]; // abreviation
     ofstream file(outfilename.c_str(), ios::out | ios::trunc);
-    file << "File created by liballdat";
+    file << "File created by liballdat" << endl;
     file << "$DET_DESC:" << endl; // unofficial fields are officially allowed.
     file << detdesc << endl;
     file << "$SPEC_ID:" << endl;
