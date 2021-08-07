@@ -104,7 +104,7 @@ The executables will be placed in bin/ and the library in lib.
 
 ## Using the library in your code 
 
-The simplest way to get started is to modify roisum.cpp and recompile.  Now you have your own code.  Obviously it's better to rename it to mycode.cpp and add a mycode entry in the EXE =  line of the makefile.  For builds from an independent well you have to know how to link libraries and set include paths, but everything is fairly standard with the header linked in include.  Sorry, no cmake for now, Makefiles are already as simple as it can get for small projects and I see no point regardless of fashion, but we'll see.
+The simplest way to get started is to modify roisum.cpp and recompile.  Now you have your own code.  Obviously it's better to rename it to mycode.cpp and add a mycode entry in the EXE =  line of the makefile.  For builds from an independent project directory, well it's up to you to know how to link libraries and set include paths, but everything is fairly standard with the header linked in include.  Sorry, no cmake for now. I see no point in entering the same information at a definitively less-transparent level for a small project like this, but we'll see.
 
 The class interface is generally simple to use as
 
