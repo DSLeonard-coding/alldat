@@ -1,4 +1,4 @@
-alldat data class utilities for reading, writing, and manipulating ORTEC data files.  
+alldat Histogram data class utilities for reading, writing, and manipulating and converting data and metadata from/to ORTEC data files and root (at present).  
 
 Copyright 2015 Doug Leonard, IBS all rights reserved.   
 Licensed under lgpl v2.1 only.  
