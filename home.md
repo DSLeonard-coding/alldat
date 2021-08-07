@@ -106,6 +106,20 @@ The executables will be placed in bin/ and the library in lib.
 
 The simplest way to get started is to modify roisum.cpp and recompile.  Now you have your own code.  Obviously it's better to rename it to mycode.cpp and add a mycode entry in the EXE =  line of the makefile.  For builds from an independent well you have to know how to link libraries and set include paths, but everything is fairly standard with the header linked in include.  Sorry, no cmake for now, Makefiles are already as simple as it can get for small projects and I see no point regardless of fashion, but we'll see.
 
+The class interface is generally simple to use as
+
+```
+#include <alldat.h>
+...
+alldat mydat;
+mydat.infilename="myfile.spc";
+mydat.flexread();
+mydat.prints_summary();
+```
+
+The roisum.cpp and also alldat.cpp serve as good examples of how to use the alldat class in a code.  Between them most of the basic functionality is used including manipulation of the data and metadata.  Direct random access data manipulation is probably not demonstrated, but should be fairly clear from the alldat.h header file.
+
+
 ## Pre-buit executables..
 
 [Executables](https://drive.google.com/drive/folders/1Ya_g3xcRr6t-PYB-OhRZ11BirgC3TAcS)
