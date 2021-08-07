@@ -1,0 +1,25 @@
+Alldat libraries and exectubales, 
+Copyright Douglas Leonard, 2015, CUP IBS, all rights reserved.
+
+Licensed under lgpl, v2.1-only, with the exception that no restrictions are placed
+on the licenses of the linked code or binaries  (such as reverse engineering restrictions),
+and that this same exception applies to all modified versions of this work.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License
+along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+
+Legal technicalities mostly aside...
+
+The point is I place no restrictions on how you link to it (and I'm skeptical of the 
+legal argument that I should be able to). I don't care about tivioization, and while I'm 
+not an expert on the legal details, it seems patently absurd to provide open-ended 
+license that allows some future, yet-unamed, foundation committee members to change the 
+license of my code at will, hence no future version clause.  lgpl 2.1 is intended to be 
+sufficient to allow linking to gpl v3 and later code, but otherwise not inclusion within 
+it. 

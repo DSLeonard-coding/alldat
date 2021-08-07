@@ -1,11 +1,12 @@
 alldat data class utilities for reading, writing, and manipulating ORTEC data files.  
+-------------
 Copyright 2015 Doug Leonard, IBS all rights reserved.   
-Licensed under lgpl, v2.1 only, or gpl v2.0 only with a linking exception if applicable, either one at your choice.
+Licensed under lgpl, v2.1-only, with the exception that no restrictions are placed on the licenses of the linked code or binaries (such as reverse engineering restrictions), and that this same exception applies to all modified versions of this work. 
 
-The point is I place no restrictions on how you link to it (and I'm skeptical of the legal argument that I should be able to). I don't care about tivioization, and while I'm not an expert on the legal details, it seems patently absurd to provide open-ended license that allows some future, yet-unamed, foundation committee members to change the license of _my_ code at will, hence no future version clause.  
+The point is I place no restrictions on how you link to it (and I'm skeptical of the legal argument that I should be able to). I don't care about tivioization, and while I'm not an expert on the legal details, it seems patently absurd to provide open-ended license that allows some future, yet-unamed, foundation committee members to change the license of my code at will, hence no future version clause.  lgpl 2.1 should be sufficient to allow linking to gpl v3 and later code, but otherwise not inclusion within it.  
 
-**See [the wiki](https://gitlab.com/douglas.s.leonard/alldat/-/wikis/home) for the latest information and instructions.**    
-**This file may be out of date.**    
+-------------
+### **See [the wiki](https://gitlab.com/douglas.s.leonard/alldat/-/wikis/home) for the latest information and instructions.  This file may be out of date.**    
 
 alldat.h Defines a data class for holding ORTEC or similar spectral data, especially from HPGE detectors
 liballdat.cpp Defines file readers writers and type conversions.  
