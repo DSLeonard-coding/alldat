@@ -10,7 +10,6 @@ The liballdat library and the derived alldat, histstats, and roisum utilities pr
 
 The main functionality of alldat is defined in liballdat.cpp, with the corresponding C++ class interface defined in alldat.h and the main executable toolkit provided by the alldat program.  
 
-It's easier to describe the core library features before the executables, but skip to the utilities section for command line functionality.  
 
 ## Data formats
 
