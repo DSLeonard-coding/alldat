@@ -458,14 +458,16 @@ void alldat::make_TH1() {
         title = "TH1";
     }
 // **FIXME:  This could still be wrong:
-    double e_low = 1 + (ecal0) - 0.5 * (ecal1);
-    double e_hi = chnum * (ecal1);
+    int root_chnum=chnum-1;  // we will discard 0 channel and root goes from 1 to root_chnum
+    double e_low = (ecal0) + 0.5 * (ecal1); // this is lower edge of bin 1, ie at 0.5 bins from 0.
+    double e_hi = ecal0 + (root_chnum + 0.5) * (ecal1);    // upper edge of root channel
+
     switch (root_type) {
         case TH1F_TYPE:
-            roothist_ptr.reset((TH1*) (new TH1F("spec", title.c_str(), chnum, e_low, e_hi)));
+            roothist_ptr.reset((TH1*) (new TH1F("spec", title.c_str(), root_chnum, e_low, e_hi)));
             break;
         case TH1I_TYPE:
-            roothist_ptr.reset((TH1*) (new TH1I("spec", title.c_str(), chnum, e_low, e_hi)));
+            roothist_ptr.reset((TH1*) (new TH1I("spec", title.c_str(), root_chnum, e_low, e_hi)));
             break;
     }
 // root histograms start at 1. 0 is "underflow bin"
