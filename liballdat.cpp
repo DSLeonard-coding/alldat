@@ -433,6 +433,8 @@ void alldat::get_root_hist(TH1 *h1) {
     for (int i = 0; i < chnum; i++) { // copy the root data
         datahist[i] = lround(h1->GetBinContent(i));
         fdatahist[i] = h1->GetBinContent(i);
+// get x_offset in channels, ie as a fraction of width of one channel:
+        x_offset=h1->GetBinCenter(0)/(h1->GetBinCenter(1)-h1->GetBinCenter(0));
     }
 }
 

@@ -48,6 +48,7 @@ public:
 // memory is allocated in fblock and iblock as needed.  These are just pointers:
     int *datahist=nullptr;      // 4 byte integer hist data
     float *fdatahist=nullptr;   // 4 byte real histogram data for float spc file
+    float x_offset {0};   //  x_offset of 0 bin.
     TH1 *roothist=nullptr; // TH1F or TH1I only available after explicit method calls.
 
     float ecal0, ecal1, ecal2; // energy cal polynomial parameters
