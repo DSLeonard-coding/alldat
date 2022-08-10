@@ -433,8 +433,12 @@ void alldat::get_root_hist(TH1 *h1) {
     for (int i = 0; i < chnum; i++) { // copy the root data
         datahist[i] = lround(h1->GetBinContent(i));
         fdatahist[i] = h1->GetBinContent(i);
-// get x_offset in channels, ie as a fraction of width of one channel:
-        x_offset=h1->GetBinCenter(0)/(h1->GetBinCenter(1)-h1->GetBinCenter(0));
+        // get root baked-in calibration constant, kev across 1 channel:
+        root_cal1=h1->GetBinCenter(1)-h1->GetBinCenter(0);
+        // get x_offset in channels, ie as a fraction of width of one channel:
+        x_offset=h1->GetBinCenter(0)/root_cal1;
+        // get y value at 0 offset.
+        root_cal0=h1->GetBinCenter(0)-x_offset*root_cal1;
     }
 }
 
@@ -511,8 +515,9 @@ int alldat::readroot() {
         return 0;
     }
 
-// fill whatever real metadata we can find:
+// read whatever real metadata we can find:
     TChain metadata("metadata");
+    ecal1 = 0;
     if (metadata.Add(infilename.c_str())) {
 
         // Check if branches exist before capturing them.
@@ -525,6 +530,11 @@ int alldat::readroot() {
             }
         }
         metadata.GetEntry(0); // and that should retrieve it.
+    }
+    // if no calibration found, grab it from the root histogram itself if possible.
+    if (ecal1 == 0){
+        ecal0=root_cal0;
+        ecal1=root_cal1;
     }
 
     spc2chn();
