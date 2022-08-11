@@ -433,6 +433,12 @@ void alldat::get_root_hist(TH1 *h1) {
     for (int i = 0; i < chnum; i++) { // copy the root data
         datahist[i] = lround(h1->GetBinContent(i));
         fdatahist[i] = h1->GetBinContent(i);
+        // get root baked-in calibration constant, kev across 1 channel:
+        root_cal1=h1->GetBinCenter(1)-h1->GetBinCenter(0);
+        // get x_offset in channels, ie as a fraction of width of one channel:
+        x_offset=h1->GetBinCenter(0)/root_cal1;
+        // get y value at 0 offset.
+        root_cal0=h1->GetBinCenter(0)-x_offset*root_cal1;
     }
 }
 
@@ -458,14 +464,16 @@ void alldat::make_TH1() {
         title = "TH1";
     }
 // **FIXME:  This could still be wrong:
-    double e_low = 1 + (ecal0) - 0.5 * (ecal1);
-    double e_hi = chnum * (ecal1);
+    int root_chnum=chnum-1;  // we will discard 0 channel and root goes from 1 to root_chnum
+    double e_low = (ecal0) + 0.5 * (ecal1); // this is lower edge of bin 1, ie at 0.5 bins from 0.
+    double e_hi = ecal0 + (root_chnum + 0.5) * (ecal1);    // upper edge of root channel
+
     switch (root_type) {
         case TH1F_TYPE:
-            roothist_ptr.reset((TH1*) (new TH1F("spec", title.c_str(), chnum, e_low, e_hi)));
+            roothist_ptr.reset((TH1*) (new TH1F("spec", title.c_str(), root_chnum, e_low, e_hi)));
             break;
         case TH1I_TYPE:
-            roothist_ptr.reset((TH1*) (new TH1I("spec", title.c_str(), chnum, e_low, e_hi)));
+            roothist_ptr.reset((TH1*) (new TH1I("spec", title.c_str(), root_chnum, e_low, e_hi)));
             break;
     }
 // root histograms start at 1. 0 is "underflow bin"
@@ -507,8 +515,9 @@ int alldat::readroot() {
         return 0;
     }
 
-// fill whatever real metadata we can find:
+// read whatever real metadata we can find:
     TChain metadata("metadata");
+    ecal1 = 0;
     if (metadata.Add(infilename.c_str())) {
 
         // Check if branches exist before capturing them.
@@ -521,6 +530,11 @@ int alldat::readroot() {
             }
         }
         metadata.GetEntry(0); // and that should retrieve it.
+    }
+    // if no calibration found, grab it from the root histogram itself if possible.
+    if (ecal1 == 0){
+        ecal0=root_cal0;
+        ecal1=root_cal1;
     }
 
     spc2chn();

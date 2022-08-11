@@ -50,7 +50,9 @@ public:
     float *fdatahist=nullptr;   // 4 byte real histogram data for float spc file
     TH1 *roothist=nullptr; // TH1F or TH1I only available after explicit method calls.
 
-    float ecal0, ecal1, ecal2; // energy cal polynomial parameters
+    float ecal0, ecal1, ecal2; // energy cal polynomial parameters from metadata
+    float x_offset {0};   //  x_offset of 0 bin. particularly for root, used by gdfit.
+    float root_cal0{0}, root_cal1 {1}; // linear energy cal derived from root histogram itself.
     float sigcal0, sigcal1, sigcal2; // energy cal polynomial parameters
 
 // See time format in comments below:
