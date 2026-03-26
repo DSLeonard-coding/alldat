@@ -1,8 +1,9 @@
+<!-- DOCTOC SKIP -->
 alldat Histogram data class utilities for reading, writing, and manipulating and converting data and metadata from/to ORTEC data files and root (at present).  
 
 Copyright 2015 Doug Leonard, IBS all rights reserved.   
 
-[[_TOC_]]
+---
 
 ## Overview
 
